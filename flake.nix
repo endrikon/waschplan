@@ -28,19 +28,18 @@
       }: let
         pkgs = nixpkgs.legacyPackages.${system};
       in {
-        devShells.default = pkgs.mkShell {
+        devShells.default = pkgs.mkShell ({
           nativeBuildInputs = with pkgs; [
             pkg-config
-            gobject-introspection
             cargo
             cargo-tauri
             rustc
             nodejs
             openssl
             typescript
-          ];
+          ] ++ lib.optionals stdenv.hostPlatform.isLinux [gobject-introspection];
 
-          buildInputs = with pkgs; [
+          buildInputs = with pkgs; [openssl] ++ lib.optionals stdenv.hostPlatform.isLinux [
             at-spi2-atk
             atkmm
             cairo
@@ -52,12 +51,12 @@
             libsoup_3
             pango
             webkitgtk_4_1
-            openssl
           ];
+        } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           GIO_EXTRA_MODULES = ["${pkgs.glib-networking.out}/lib/gio/modules"];
           GSETTINGS_SCHEMA_DIR = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}/glib-2.0/schemas";
           XDG_DATA_DIRS = "${pkgs.gsettings-desktop-schemas}/share:${pkgs.gtk3}/share:$XDG_DATA_DIRS";
-        };
+        });
         packages = {
           waschplan = import ./waschplan.nix pkgs;
         };
