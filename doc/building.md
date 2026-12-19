@@ -1,9 +1,38 @@
 # Building for macOS
 
-Run these commands from the repository root on a Mac with Nix installed and
+## Download a native build from GitHub Actions
+
+The [Build macOS app workflow](../.github/workflows/build-macos.yml) builds native
+Tauri DMGs on GitHub-hosted Macs. You do not need Nix, Node.js, or Rust installed
+on your Mac to use these builds.
+
+After the workflow is pushed to `master`:
+
+1. Open the repository's **Actions** tab and select **Build macOS app**.
+2. Click **Run workflow**, choose a branch, and start the run.
+3. Open the completed run and download the matching artifact:
+   - `waschplan-macos-apple-silicon` for M1 or newer Macs.
+   - `waschplan-macos-intel` for Intel Macs.
+4. Unzip the artifact, open the `.dmg`, and drag Waschplangenerator to Applications.
+
+The workflow also runs when app or workflow files change on `master`. Downloadable
+artifacts are retained for 14 days. It uses the committed npm and Cargo lock files
+and caches dependencies between runs.
+
+The app is ad-hoc signed, without an Apple Developer certificate or notarization.
+If macOS blocks it, try opening it once, then open **System Settings → Privacy &
+Security** and select **Open Anyway** for this app. For distribution with a verified
+developer identity, configure [Developer ID signing and notarization](https://v2.tauri.app/distribute/sign/macos/).
+
+The workflow configuration can be validated locally, but compilation and DMG
+packaging must be verified by a successful run on GitHub's macOS runners.
+
+## Build locally with Nix
+
+Run the following commands from the repository root on a Mac with Nix installed and
 the `nix-command` and `flakes` experimental features enabled.
 
-## Apple Silicon (M1 or newer)
+### Apple Silicon (M1 or newer)
 
 ```sh
 nix build .#waschplan -L
@@ -14,7 +43,7 @@ The explicit package output is `.#packages.aarch64-darwin.waschplan`.
 The nixpkgs Tauri hook builds an `.app` bundle and installs it under
 `result/Applications`; it does not produce a DMG.
 
-## Intel
+### Intel
 
 The updated unstable nixpkgs input no longer supports `x86_64-darwin`.
 Use the last supported branch as a temporary override:
@@ -30,7 +59,7 @@ This override leaves `flake.lock` unchanged, but follows the branch at build tim
 For reproducible Intel builds, pin a specific revision instead. The 26.05 branch
 receives security fixes only until the end of 2026.
 
-## Building from Linux with a Mac builder
+### Building from Linux with a Mac builder
 
 Selecting a Darwin output does not enable cross-compilation on Linux. Use a Mac
 with Nix installed and SSH access configured for the local Nix daemon. For an

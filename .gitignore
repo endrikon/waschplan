@@ -1,6 +1,7 @@
 **/target/
 **/built/
 **/node_modules
+/app/dist/
 # Devenv
 .devenv*
 devenv.local.nix
