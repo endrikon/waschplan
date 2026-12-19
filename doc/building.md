@@ -2,17 +2,16 @@
 
 ## Download a native build from GitHub Actions
 
-The [Build macOS app workflow](../.github/workflows/build-macos.yml) builds native
-Tauri DMGs on GitHub-hosted Macs. You do not need Nix, Node.js, or Rust installed
-on your Mac to use these builds.
+The [Build macOS app workflow](../.github/workflows/build-macos.yml) builds a native
+Tauri DMG for Apple Silicon Macs (M1 or newer, including the M3 MacBook Air) on a
+GitHub-hosted Mac. You do not need Nix, Node.js, or Rust installed on your Mac to
+use this build. The workflow runs one Apple Silicon build per run.
 
 After the workflow is pushed to `master`:
 
 1. Open the repository's **Actions** tab and select **Build macOS app**.
 2. Click **Run workflow**, choose a branch, and start the run.
-3. Open the completed run and download the matching artifact:
-   - `waschplan-macos-apple-silicon` for M1 or newer Macs.
-   - `waschplan-macos-intel` for Intel Macs.
+3. Open the completed run and download `waschplan-macos-apple-silicon`.
 4. Unzip the artifact, open the `.dmg`, and drag Waschplangenerator to Applications.
 
 The workflow also runs when app or workflow files change on `master`. Downloadable

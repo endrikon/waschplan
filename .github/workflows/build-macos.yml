@@ -17,19 +17,9 @@ concurrency:
 
 jobs:
   build:
-    name: Build ${{ matrix.arch }} DMG
-    runs-on: ${{ matrix.runner }}
+    name: Build Apple Silicon DMG
+    runs-on: macos-15
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: apple-silicon
-            runner: macos-15
-            target: aarch64-apple-darwin
-          - arch: intel
-            runner: macos-15-intel
-            target: x86_64-apple-darwin
 
     steps:
       - name: Check out source
@@ -47,7 +37,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: aarch64-apple-darwin
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
@@ -65,13 +55,13 @@ jobs:
           APPLE_SIGNING_IDENTITY: "-"
         with:
           projectPath: app
-          args: --target ${{ matrix.target }} --bundles dmg -- --locked
+          args: --target aarch64-apple-darwin --bundles dmg -- --locked
 
       - name: Upload DMG
         uses: actions/upload-artifact@v7
         with:
-          name: waschplan-macos-${{ matrix.arch }}
-          path: app/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          name: waschplan-macos-apple-silicon
+          path: app/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
